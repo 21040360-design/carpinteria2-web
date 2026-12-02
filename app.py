@@ -141,7 +141,7 @@ def login():
               (request.user_agent.string or "")[:255], SESION_HORAS))
     r = jsonify(usuario={"nombre": u["nombre_completo"], "rol": u["rol"]})
     r.set_cookie(COOKIE, token, max_age=SESION_HORAS * 3600, httponly=True,
-                 samesite="Lax", secure=USAR_HTTPS)
+                 samesite="None", secure=USAR_HTTPS)
     return r
 
 
