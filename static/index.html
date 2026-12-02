@@ -766,15 +766,22 @@
             }
         }
 
-        // ---- Conexión con el backend ----
+                // ---- Conexión con el backend ----
         async function api(ruta, metodo = 'GET', cuerpo) {
-            const r = await fetch(ruta, { method: metodo, credentials: 'same-origin',
+            // Agregamos la URL de Railway al inicio de la ruta
+            const URL_BACKEND = 'https://carpinteria2-web-production.up.railway.app'; 
+            
+            const r = await fetch(URL_BACKEND + ruta, { 
+                method: metodo, 
+                credentials: 'include', // Cambiado de 'same-origin' a 'include' para aceptar cookies entre dominios
                 headers: { 'Content-Type': 'application/json' },
-                body: metodo === 'GET' ? undefined : JSON.stringify(cuerpo || {}) });
+                body: metodo === 'GET' ? undefined : JSON.stringify(cuerpo || {}) 
+            });
             const datos = await r.json().catch(() => ({}));
             if (!r.ok) throw new Error(datos.error || 'Error del servidor');
             return datos;
         }
+        
 
         async function cargarSolicitudes() {
             state.solicitudes = await api('/api/admin/solicitudes');
@@ -1228,5 +1235,69 @@
             setTimeout(() => toast.classList.add('translate-y-24', 'opacity-0'), 3500);
         }
     </script>
+
+    <!-- Asistente IA -->
+<button id="iaBtn" style="position:fixed;right:20px;bottom:20px;z-index:9999;
+  background:#5f4429;color:#fff;border:none;border-radius:999px;
+  padding:14px 20px;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)">
+  ✨ Diseña con IA
+</button>
+
+<div id="iaPanel" style="display:none;position:fixed;right:20px;bottom:80px;z-index:9999;
+  width:min(360px,calc(100vw - 40px));background:#fff;border-radius:16px;
+  box-shadow:0 8px 30px rgba(0,0,0,.3);overflow:hidden;font-family:inherit">
+  <div style="background:#12241d;color:#fff;padding:14px 16px;font-weight:600">
+    Asistente de diseño
+  </div>
+  <div id="iaSalida" style="padding:14px 16px;max-height:260px;overflow:auto;
+    font-size:14px;color:#222;white-space:pre-wrap">
+    Describe el mueble que imaginas (tipo, medidas, madera, estilo) y te doy ideas.
+  </div>
+  <div style="padding:12px 16px;border-top:1px solid #eee">
+    <textarea id="iaTexto" rows="3" maxlength="500"
+      placeholder="Ej: mesa de comedor rústica para 6 personas"
+      style="width:100%;box-sizing:border-box;padding:8px;border:1px solid #ccc;
+      border-radius:8px;font-family:inherit"></textarea>
+    <button id="iaEnviar" style="margin-top:8px;width:100%;background:#12241d;color:#fff;
+      border:none;border-radius:8px;padding:10px;font-weight:600;cursor:pointer">
+      Generar ideas
+    </button>
+  </div>
+</div>
+
+<script>
+(function () {
+  const API = "https://carpinteria2-web-production.up.railway.app/api/ia/diseno";
+  const btn = document.getElementById("iaBtn");
+  const panel = document.getElementById("iaPanel");
+  const salida = document.getElementById("iaSalida");
+  const texto = document.getElementById("iaTexto");
+  const enviar = document.getElementById("iaEnviar");
+
+  btn.onclick = () => {
+    panel.style.display = panel.style.display === "none" ? "block" : "none";
+  };
+
+  enviar.onclick = async () => {
+    const prompt = texto.value.trim();
+    if (!prompt) return;
+    enviar.disabled = true;
+    salida.textContent = "Pensando…";
+    try {
+      const r = await fetch(API, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt })
+      });
+      const d = await r.json();
+      salida.textContent = d.respuesta || d.error || "No hubo respuesta.";
+    } catch (e) {
+      salida.textContent = "No se pudo conectar. Intenta de nuevo.";
+    }
+    enviar.disabled = false;
+  };
+})();
+</script>
 </body>
 </html>

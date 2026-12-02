@@ -3,6 +3,9 @@ import hashlib
 import os
 import re
 import secrets
+import time
+from google import genai
+from google.genai import types
 from datetime import datetime
 from functools import wraps
 
@@ -15,6 +18,8 @@ from flask_cors import CORS
 load_dotenv()
 app = Flask(__name__, static_folder="static", static_url_path="/static")
 CORS(app, origins=["https://carpinteria2-web.vercel.app"], supports_credentials=True)
+gemini = genai.Client()  # lee GEMINI_API_KEY de Railway
+_uso_ia = {}
 
 COOKIE = "sid"
 SESION_HORAS = 8
@@ -274,6 +279,43 @@ def cotizar(sid):
 @app.get("/")
 def inicio():
     return send_from_directory("static", "index.html")
+
+# ---------------------------------------------------------------- IA
+@app.post("/api/ia/diseno")
+def ia_diseno():
+    uid = request.remote_addr
+
+    ahora = time.time()
+    usos = [t for t in _uso_ia.get(uid, []) if ahora - t < 3600]
+    if len(usos) >= 10:
+        return jsonify(error="Límite alcanzado, intenta más tarde"), 429
+    usos.append(ahora)
+    _uso_ia[uid] = usos
+
+    data = request.get_json() or {}
+    prompt = (data.get("prompt") or "").strip()[:500]
+    if not prompt:
+        return jsonify(error="Escribe una idea"), 400
+
+    try:
+        r = gemini.models.generate_content(
+            model=os.environ.get("GEMINI_MODEL", "gemini-2.5-flash"),
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                system_instruction=(
+                    "Eres el asistente de una carpintería en Durango, México. "
+                    "Sugiere diseños de muebles, maderas, acabados y medidas "
+                    "aproximadas. Responde en español, breve y con viñetas. "
+                    "Solo habla de muebles y carpintería. Aclara que el "
+                    "precio final lo da el cotizador."
+                ),
+                max_output_tokens=600,
+            ),
+        )
+        return jsonify(respuesta=r.text)
+    except Exception:
+        app.logger.exception("Error IA")
+        return jsonify(error="No se pudo generar la idea"), 500
 
 
 if __name__ == "__main__":
