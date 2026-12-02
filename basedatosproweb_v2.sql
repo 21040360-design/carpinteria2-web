@@ -25,9 +25,9 @@
 
 SET NAMES utf8mb4;
 
-CREATE DATABASE IF NOT EXISTS `prog_web`
+CREATE DATABASE IF NOT EXISTS `prog_web2`
   DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE `prog_web`;
+USE `prog_web2`;
 
 SET FOREIGN_KEY_CHECKS = 0;
 DROP VIEW  IF EXISTS `v_solicitudes_resumen`;
@@ -234,7 +234,7 @@ INSERT INTO `productos`
 -- (ver ejemplo al final). Así no queda ninguna contraseña conocida en este archivo.
 INSERT INTO `usuarios`
   (`id_usuario`,`nombre_completo`,`correo_electronico`,`telefono`,`contrasena`,`rol`) VALUES
-  (1,'Luis Admin','admin@artesanos.com','555-0000','!','Administrador'),
+  (1,'Luis Admin','admin@artesanos.com','555-0000','1234567898','Administrador'),
   (2,'Cotizador Taller','cotizador@artesanos.com','555-1111','!','Cotizador'),
   (3,'Cliente Frecuente','cliente@gmail.com','555-2222','!','Cliente');
 
