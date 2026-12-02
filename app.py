@@ -10,9 +10,11 @@ import pymysql
 from dotenv import load_dotenv
 from flask import Flask, g, jsonify, request, send_from_directory
 from werkzeug.security import check_password_hash
+from flask_cors import CORS
 
 load_dotenv()
 app = Flask(__name__, static_folder="static", static_url_path="/static")
+CORS(app, origins=["https://carpinteria2-web.vercel.app"], supports_credentials=True)
 
 COOKIE = "sid"
 SESION_HORAS = 8
@@ -32,11 +34,11 @@ UI_ESTADO = {v: k for k, v in ESTADO_UI.items()}
 def db():
     if "db" not in g:
         g.db = pymysql.connect(
-            host=os.environ.get("DB_HOST", "localhost"),
-            port=int(os.environ.get("DB_PORT", "3306")),
+            host=os.environ.get("DB_HOST", "iriguchi.proxy.rlwy.net"),
+            port=int(os.environ.get("DB_PORT", "53311")),
             user=os.environ.get("DB_USER", "root"),
             password=os.environ.get("DB_PASSWORD", ""),
-            database=os.environ.get("DB_NAME", "prog_web"),
+            database=os.environ.get("DB_NAME", "railway"),
             charset="utf8mb4", cursorclass=pymysql.cursors.DictCursor)
     return g.db
 
